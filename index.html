@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лист у майбутнє</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;700&display=swap");
+  *{box-sizing:border-box}
+  body{position:relative;margin:0;min-height:100vh;overflow-x:hidden;color:#fdf7ea;font:17px/1.55 Nunito,system-ui,sans-serif;
+    background:linear-gradient(#070d24,#152a55 55%,#3b3f75) fixed}
+  main{position:relative;z-index:2;max-width:660px;margin:0 auto;padding:64px 16px 160px;text-align:center}
+  h1{font:700 clamp(2.6rem,9vw,4rem)/1.1 Caveat,cursive;margin:0 0 12px;color:#ffe3a3;
+    animation:rise .9s both,glow 3s ease-in-out infinite alternate}
+  main>p{animation:rise .9s .15s both}
+  #editor{margin-top:24px;animation:rise .8s both}
+  textarea{width:100%;min-height:340px;padding:28px 28px 28px 44px;border:0;border-radius:6px;resize:vertical;color:#3a2a1e;
+    font:500 1.55rem/36px Caveat,cursive;box-shadow:0 20px 50px #0008;transition:transform .3s,box-shadow .3s;
+    background:linear-gradient(90deg,transparent 30px,#d9534f66 30px 32px,transparent 32px),
+      repeating-linear-gradient(transparent 0 35px,#7d9cc055 35px 36px) 0 28px,#fdf6e3;background-attachment:local}
+  textarea:focus{outline:3px solid #ffd166;transform:translateY(-4px);box-shadow:0 28px 60px #000a,0 0 30px #ffd16655}
+  button{margin:14px 5px 0;padding:13px 24px;border:0;border-radius:99px;cursor:pointer;font:700 1rem Nunito,system-ui,sans-serif;
+    color:#fff;background:linear-gradient(135deg,#e5484d,#b4232c);box-shadow:0 6px 18px #0006;transition:transform .2s,filter .2s}
+  button:hover{transform:translateY(-3px) scale(1.04);filter:brightness(1.15)}
+  button:disabled{opacity:.5;cursor:wait}
+  #login{background:linear-gradient(135deg,#a970ff,#772ce8);animation:pulse 2.2s infinite}
+  button.secondary{background:#ffffff18;border:1px solid #ffffff55}
+  #status{min-height:1.6em;color:#ffe3a3;font-weight:700}
+  small{display:block;margin-top:32px;color:#c3cce8}
+  [hidden]{display:none!important}
+  .lights{position:absolute;z-index:1;top:0;left:0;right:0;display:flex;justify-content:space-around;border-top:2px solid #26456b}
+  .lights i{width:12px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 16px 4px var(--c);animation:blink 1.6s infinite alternate}
+  .lights i:nth-child(4n+1){--c:#ff5d5d}.lights i:nth-child(4n+2){--c:#ffd166;animation-delay:.4s}
+  .lights i:nth-child(4n+3){--c:#5dff9b;animation-delay:.8s}.lights i:nth-child(4n){--c:#5db8ff;animation-delay:1.2s}
+  .moon{position:fixed;top:60px;right:7%;width:70px;height:70px;border-radius:50%;background:#fff4cf;box-shadow:0 0 50px 12px #fff4cf55}
+  .snow{position:fixed;top:-20px;z-index:3;pointer-events:none;color:#fff;animation:fall linear infinite}
+  .hills{position:absolute;bottom:0;left:0;width:100%;height:150px;pointer-events:none}
+  .fly{position:fixed;left:50%;top:60%;z-index:4;font-size:90px;pointer-events:none;animation:fly 2.4s ease-in forwards}
+  @keyframes rise{from{opacity:0;transform:translateY(30px)}}
+  @keyframes glow{to{text-shadow:0 0 24px #ffd166aa}}
+  @keyframes pulse{50%{box-shadow:0 0 0 12px #9146ff00,0 0 28px #9146ff}}
+  @keyframes blink{to{opacity:.3}}
+  @keyframes fall{to{transform:translate(60px,110vh) rotate(360deg)}}
+  @keyframes fly{0%{transform:translate(-50%,0) scale(.3);opacity:0}25%{transform:translate(-50%,-60px) scale(1.2);opacity:1}
+    100%{transform:translate(40vw,-90vh) rotate(25deg) scale(.3);opacity:0}}
+  @media (max-width:700px){.moon{top:30px;right:14px;width:34px;height:34px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.snow,.fly{display:none}}
+</style>
+</head>
+<body>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="moon" aria-hidden="true"></div>
+<svg class="hills" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 80Q250 10 550 80T1200 60V150H0Z" fill="#8fa6d6"/>
+  <path d="M0 120Q300 60 700 115T1200 100V150H0Z" fill="#e8eefc"/>
+</svg>
+<main>
+  <h1>✉️ Лист у майбутнє</h1>
+  <p>Напиши листа Святому Миколаю, Санті чи собі. Перечитаємо його наступної зими.</p>
+
+  <button id="login" hidden>Увійти через Twitch</button>
+
+  <section id="editor" hidden>
+    <p id="who"></p>
+    <textarea id="letter" maxlength="5000" aria-label="Твій лист" placeholder="Дорогий Миколаю..."></textarea>
+    <button id="save">Зберегти лист</button>
+    <button id="remove" class="secondary">Видалити мій лист</button>
+    <button id="logout" class="secondary">Вийти</button>
+  </section>
+
+  <p id="status" role="status"></p>
+
+  <small>Твій лист бачиш ти і власник каналу. Зберігаємо Twitch ID, нік, текст листа; сервіс входу також отримує email твого Twitch-акаунта. Не пиши адресу, телефон, паролі чи інші особисті дані. Лист можна видалити будь-коли, поки працює сайт, або попросити про це власника каналу.</small>
+</main>
+
+<script>
+  for (let i = 0; i < 60; i++) {
+    const f = document.createElement("span");
+    f.className = "snow";
+    f.setAttribute("aria-hidden", "true");
+    f.textContent = "❄";
+    f.style.cssText = `left:${Math.random()*100}vw;font-size:${8+Math.random()*14}px;opacity:${.3+Math.random()*.6};` +
+      `animation-duration:${7+Math.random()*10}s;animation-delay:${-Math.random()*17}s`;
+    document.body.append(f);
+  }
+  function sendLetter() {
+    const e = document.createElement("div");
+    e.className = "fly";
+    e.textContent = "💌";
+    document.body.append(e);
+    setTimeout(() => e.remove(), 2500);
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ===== ВСТАВ СВОЇ ДАНІ ТУТ =====
+  const SUPABASE_URL = "https://ztkkivdseqihaowppbiu.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_dQWfzZUbefq6HWotP4WPQQ_0WOheMsb"; // тільки publishable, НЕ secret!
+  // ===============================
+
+  const $ = id => document.getElementById(id);
+  const say = text => $("status").textContent = text;
+
+  if (SUPABASE_URL.includes("YOUR-PROJECT")) {
+    say("Сайт ще не налаштований: впиши SUPABASE_URL та SUPABASE_KEY у index.html.");
+  } else {
+    start();
+  }
+
+  async function start() {
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    $("login").onclick = () => db.auth.signInWithOAuth({
+      provider: "twitch",
+      options: { redirectTo: location.origin + location.pathname }
+    });
+    $("logout").onclick = async () => { await db.auth.signOut(); location.reload(); };
+
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) { $("login").hidden = false; return; }
+
+    $("editor").hidden = false;
+    const meta = session.user.user_metadata;
+    $("who").textContent = "Привіт, " + (meta.nickname || meta.name || "друже") + "!";
+
+    // База (RLS) віддає лише лист поточного користувача
+    const { data, error } = await db.from("letters").select("body").maybeSingle();
+    if (error) {
+      // не даємо випадково перезаписати лист, який не вдалося прочитати
+      $("save").disabled = true;
+      say("Не вдалося завантажити лист. Онови сторінку.");
+      return;
+    }
+    if (data) { $("letter").value = data.body; say("Це твій збережений лист."); }
+
+    $("save").onclick = async () => {
+      const body = $("letter").value.trim();
+      if (!body) return say("Лист порожній.");
+      $("save").disabled = true;
+      const { error } = await db.from("letters").upsert({ body }, { onConflict: "twitch_id" });
+      $("save").disabled = false;
+      if (!error) sendLetter();
+      say(error ? "Не вдалося зберегти. Можливо, прийом листів уже закрито." : "Лист збережено ✨");
+    };
+
+    $("remove").onclick = async () => {
+      if (!confirm("Точно видалити свій лист?")) return;
+      const { data, error } = await db.from("letters").delete().not("twitch_id", "is", null).select();
+      if (error || !data.length) return say("Видаляти нічого або сталася помилка.");
+      $("letter").value = "";
+      say("Лист видалено.");
+    };
+  }
+</script>
+</body>
+</html>
